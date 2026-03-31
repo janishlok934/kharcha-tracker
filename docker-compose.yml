@@ -1,0 +1,50 @@
+# docker-compose.yml — Run entire Kharcha stack with one command
+version: '3.8'
+
+services:
+  mongo:
+    image: mongo:7
+    container_name: kharcha-mongo
+    restart: unless-stopped
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+    environment:
+      MONGO_INITDB_DATABASE: kharcha
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: kharcha-backend
+    restart: unless-stopped
+    ports:
+      - "5000:5000"
+    environment:
+      PORT: 5000
+      MONGODB_URI: mongodb://mongo:27017/kharcha
+      JWT_SECRET: change_this_secret_in_production_please
+      JWT_EXPIRES_IN: 30d
+      NODE_ENV: production
+      FRONTEND_URL: http://localhost:3000
+    depends_on:
+      - mongo
+    volumes:
+      - ./backend/uploads:/app/uploads
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: kharcha-frontend
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    environment:
+      REACT_APP_API_URL: http://localhost:5000/api
+    depends_on:
+      - backend
+
+volumes:
+  mongo_data:

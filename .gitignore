@@ -1,0 +1,33 @@
+# Dependencies
+node_modules/
+*/node_modules/
+
+# Production builds
+frontend/build/
+frontend/.env.local
+frontend/.env.production
+
+# Backend env
+backend/.env
+.env
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+
+# Docker volumes
+mongo_data/
+
+# Uploads
+backend/uploads/*
+!backend/uploads/.gitkeep
